@@ -108,7 +108,9 @@ def main() -> int:
                 return 1
 
     print("[3/5] 配置 git 远端 origin")
-    url = f"https://github.com/{profile_repo}.git"
+    # Include the username in the HTTPS URL: it authenticates the same way and
+    # avoids global `url.<mirror>.insteadOf` rewrites that break git push.
+    url = f"https://{user}@github.com/{profile_repo}.git"
     if args.dry_run:
         print(f"  [dry] git remote ... -> {url}")
     else:
