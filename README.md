@@ -75,8 +75,8 @@ Markdown 写一次，站内成文 + 分发到多个社媒平台。带 RSS / site
 
 <div align="center">
 
-<img src="assets/stats.svg" alt="GitHub stats" height="190"/>
-<img src="assets/langs.svg" alt="Top languages" height="210"/>
+<img src="assets/stats.svg" alt="GitHub stats" width="57%"/>
+<img src="assets/langs.svg" alt="Top languages" width="40%"/>
 
 </div>
 
@@ -113,7 +113,7 @@ Markdown 写一次，站内成文 + 分发到多个社媒平台。带 RSS / site
 <div align="center">
 
 <a href="https://github.com/Xanter169"><img src="https://img.shields.io/badge/GitHub-Xanter169-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
-<a href="https://xanter169.github.io/"><img src="https://img.shields.io/badge/Blog-xanter169.github.io-22d3ee?style=for-the-badge" alt="Blog"/></a>
+<a href="https://xanter169.github.io/"><img src="https://img.shields.io/badge/Blog-xanter169.github.io-0e7490?style=for-the-badge" alt="Blog"/></a>
 
 </div>
 
@@ -121,7 +121,7 @@ Markdown 写一次，站内成文 + 分发到多个社媒平台。带 RSS / site
 
 <div align="center">
 
-<sub>这张主页的所有图形都是本仓库自绘的 SVG，由 <code>scripts/build_assets.py</code> 生成，没有依赖任何第三方卡片服务。<br/>
-最后更新：<code>assets/meta.json</code> 记录时间。</sub>
+<sub>横幅、项目卡与数据卡片均为本仓库自绘 SVG，由 <code>scripts/build_assets.py</code> 生成，不依赖任何第三方统计卡片服务（Connect 按钮使用 shields.io）。<br/>
+数据由 GitHub Actions 每日自动刷新。</sub>
 
 </div>

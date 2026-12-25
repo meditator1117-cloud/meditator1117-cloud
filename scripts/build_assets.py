@@ -342,6 +342,159 @@ def fetch_languages(repos: list) -> dict:
     return totals
 
 
+def fetch_events() -> list:
+    """Recent public activity. REST only, no token required."""
+    events = _get(f"{API}/users/{USER}/events/public?per_page=100")
+    return events
+
+
+def describe_event(ev: dict) -> tuple:
+    """-> (kind, detail). No icon glyphs: they render inconsistently across
+    OS fonts, and the coloured dot already carries the visual accent."""
+    t = ev.get("type", "")
+    repo = (ev.get("repo") or {}).get("name", "")
+    short = repo.split("/")[-1] if repo else ""
+    payload = ev.get("payload") or {}
+
+    def with_repo(detail: str) -> str:
+        if short and detail:
+            return f"{short} · {detail}"
+        return detail or short
+
+    if t == "PushEvent":
+        commits = payload.get("commits") or []
+        n = len(commits)
+        msg = ((commits[0].get("message", "") if commits else "").splitlines() or [""])[0]
+        detail = f"{n} commit{'s' if n != 1 else ''}" + (f" · {msg}" if msg else "")
+        return ("push", with_repo(detail))
+    if t == "CreateEvent":
+        ref = payload.get("ref_type", "repo")
+        if payload.get("ref"):
+            ref = f"{ref} {payload['ref']}"
+        return ("created", with_repo(ref))
+    if t == "IssuesEvent":
+        issue = (payload.get("issue") or {}).get("title", "")
+        return (f"issue {payload.get('action', '')}".strip(), with_repo(issue))
+    if t == "PullRequestEvent":
+        pr = (payload.get("pull_request") or {}).get("title", "")
+        return (f"pr {payload.get('action', '')}".strip(), with_repo(pr))
+    if t == "ReleaseEvent":
+        rel = (payload.get("release") or {}).get("tag_name", "")
+        return ("release", with_repo(rel))
+    if t == "WatchEvent":
+        return ("starred", short or repo)
+    if t == "ForkEvent":
+        return ("forked", short or repo)
+    if t == "MemberEvent":
+        return ("collaborator", short or repo)
+    return (t.lower().replace("event", "") or "event", short or repo)
+
+
+def _event_color(kind: str) -> str:
+    if kind.startswith("issue") or kind.startswith("pr "):
+        return "#f472b6"
+    return {
+        "push": "#22d3ee",
+        "created": "#a78bfa",
+        "release": "#fbbf24",
+        "starred": "#fbbf24",
+        "forked": "#34d399",
+        "collaborator": "#34d399",
+    }.get(kind, "#8b96b0")
+
+
+def _ago(iso: str) -> str:
+    try:
+        dt = datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (ValueError, TypeError):
+        return ""
+    delta = datetime.now(timezone.utc) - dt
+    days = delta.days
+    if days <= 0:
+        hours = max(1, delta.seconds // 3600)
+        return f"{hours}h ago"
+    if days < 30:
+        return f"{days}d ago"
+    if days < 365:
+        return f"{days // 30}mo ago"
+    return f"{days // 365}y ago"
+
+
+# ============================================================ text measuring ===
+def _em_width(ch: str) -> float:
+    """Rough advance width in em, good enough for laying out SVG text."""
+    if ch in "\u200b\ufe0f":
+        return 0.0
+    if ord(ch) < 128:
+        if ch == " ":
+            return 0.32
+        if ch in "ilI.,:;'|!":
+            return 0.30
+        if ch in "mwMW@":
+            return 0.88
+        return 0.58
+    if ch in "→←↑↓":
+        return 0.9
+    return 1.0
+
+
+def _text_units(s: str) -> float:
+    return sum(_em_width(c) for c in s)
+
+
+def _fit(text: str, limit: float) -> str:
+    """Truncate to at most `limit` em, appending an ellipsis."""
+    if _text_units(text) <= limit:
+        return text
+    out, used = [], 0.0
+    for ch in text:
+        w = _em_width(ch)
+        if used + w > limit - 0.7:      # leave room for "…"
+            break
+        out.append(ch)
+        used += w
+    return "".join(out).rstrip(" ,·/→-") + "…"
+
+
+_BREAK_AFTER = set(" ，、。；：,;:!?）)】」』/·")
+_BREAK_BEFORE = set("→（(【「『")
+
+
+def _wrap(text: str, limit: float, max_lines: int = 2) -> list:
+    """Greedy visual-width wrap for mixed CJK/Latin copy.
+
+    Prefers breaking on spaces, CJK punctuation and arrow boundaries so
+    Latin words such as `sitemap` are never split in half.
+    """
+    lines: list = []
+    rest = text.strip()
+    while rest and len(lines) < max_lines:
+        if _text_units(rest) <= limit:
+            lines.append(rest)
+            rest = ""
+            break
+        used = 0.0
+        cut = 0
+        last_break = 0
+        for i, ch in enumerate(rest):
+            w = _em_width(ch)
+            if used + w > limit and i > 0:
+                break
+            used += w
+            cut = i + 1
+            if ch in _BREAK_AFTER:
+                last_break = i + 1
+            elif ch in _BREAK_BEFORE and i > 0:
+                last_break = i
+        if last_break <= 0:
+            last_break = cut
+        lines.append(rest[:last_break].rstrip())
+        rest = rest[last_break:].lstrip()
+    if rest:
+        lines[-1] = _fit(lines[-1] + " " + rest, limit)
+    return lines
+
+
 # ============================================================ stats artwork ===
 def _card_shell(w: int, h: int, body: str, title: str, subtitle: str = "") -> str:
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title)}">
@@ -367,27 +520,37 @@ def build_stats(user: dict, repos: list, calendar: dict | None) -> str:
     total_contrib = calendar["totalContributions"] if calendar else None
 
     cells = [
-        ("Commits (all time)", None if total_contrib is None else total_contrib, "#22d3ee"),
         ("Public repos", len([r for r in repos if not r.get("fork")]), "#a78bfa"),
         ("Stars earned", stars, "#f472b6"),
         ("Followers", user.get("followers", 0), "#34d399"),
+        ("Member since", (user.get("created_at") or "")[:4] or "--", "#fbbf24"),
     ]
     if calendar:
-        cells.insert(0, ("Best streak", _longest_streak(calendar), "#fbbf24"))
+        cells = [
+            ("Contributions (1y)", total_contrib, "#22d3ee"),
+            ("Best streak", _longest_streak(calendar), "#22d3ee"),
+        ] + cells
 
-    w, h = 520, 86 + 58 * len(cells)
-    rows = []
-    y = 62
-    for label, value, color in cells:
-        text = "--" if value is None else f"{value:,}"
-        rows.append(
-            f'  <rect x="22" y="{y - 24}" width="4" height="34" rx="2" fill="{color}" opacity=".9"/>'
-            f'\n  <text x="40" y="{y}" fill="#8b96b0" font-size="13" font-family="{SANS}">{escape(label)}</text>'
-            f'\n  <text x="{w - 22}" y="{y + 1}" fill="#e6edf7" font-size="20" font-weight="700" text-anchor="end" font-family="{MONO}">{escape(text)}</text>'
+    # Fixed 520x210 canvas: 2x3 tiles with a token, 2x2 without. The card
+    # never changes size, so the README layout is stable either way.
+    w, h = 520, 210
+    cols = 3 if len(cells) > 4 else 2
+    pad, gap, tile_h = 22, 10, 66
+    tile_w = (w - pad * 2 - gap * (cols - 1)) / cols
+    tiles = []
+    for i, (label, value, color) in enumerate(cells):
+        col, row = i % cols, i // cols
+        x = pad + col * (tile_w + gap)
+        y = 52 + row * (tile_h + gap)
+        text = "--" if value is None else (f"{value:,}" if isinstance(value, int) else str(value))
+        tiles.append(
+            f'  <rect x="{x:.1f}" y="{y}" width="{tile_w:.1f}" height="{tile_h}" rx="12" fill="#0a0f22" stroke="#1a2344"/>'
+            f'\n  <rect x="{x + 12:.1f}" y="{y + 12}" width="3" height="42" rx="1.5" fill="{color}" opacity=".9"/>'
+            f'\n  <text x="{x + 24:.1f}" y="{y + 23}" fill="#8b96b0" font-size="10.5" font-family="{SANS}">{escape(label)}</text>'
+            f'\n  <text x="{x + 24:.1f}" y="{y + 51}" fill="#e6edf7" font-size="22" font-weight="700" font-family="{MONO}">{escape(text)}</text>'
         )
-        y += 58
-    body = "\n".join(rows)
-    subtitle = USER if calendar is None else "last year"
+    body = "\n".join(tiles)
+    subtitle = USER if calendar is None else "last 12 months"
     return _card_shell(w, h, body, "GitHub Stats", subtitle)
 
 
@@ -402,12 +565,27 @@ def _longest_streak(calendar: dict) -> int:
 
 def build_langs(langs: dict) -> str:
     items = sorted(langs.items(), key=lambda kv: -kv[1])[:6]
-    if not items:
-        items = [("Python", 1)]
-    total = sum(v for _, v in items)
 
     # donut on the left, legend column on the right
+    w, h = 368, 210
     donut_cx, donut_cy, r, stroke = 96, 118, 58, 16
+    legend_x = 200
+
+    if not items:
+        # Never invent a language: an honest empty ring until code is public.
+        body = (
+            f'  <g>\n'
+            f'    <circle cx="{donut_cx}" cy="{donut_cy}" r="{r}" fill="none" stroke="#182140" stroke-width="{stroke}"/>\n'
+            f'    <circle cx="{donut_cx}" cy="{donut_cy}" r="{r - stroke / 2 - 1}" fill="#0b1020"/>\n'
+            f'    <text x="{donut_cx}" y="{donut_cy + 2}" fill="#6b7794" font-size="21" font-weight="700" text-anchor="middle" font-family="{MONO}">--</text>\n'
+            f'    <text x="{donut_cx}" y="{donut_cy + 19}" fill="#6b7794" font-size="10" text-anchor="middle" font-family="{MONO}">BYTES</text>\n'
+            f'  </g>\n'
+            f'  <text x="{legend_x}" y="112" fill="#c7d2e8" font-size="13" font-family="{SANS}">No public code yet</text>\n'
+            f'  <text x="{legend_x}" y="132" fill="#6b7794" font-size="11" font-family="{SANS}">fills in as you ship</text>'
+        )
+        return _card_shell(w, h, body, "Top Languages", "bytes")
+
+    total = sum(v for _, v in items)
     circ = 2 * 3.14159265 * r
     offset = 0.0
     arcs = []
@@ -421,26 +599,30 @@ def build_langs(langs: dict) -> str:
         )
         offset += frac
 
-    legend_x = 200
     legend = []
-    y = 74
+    # Fit up to 6 rows between y=62 and y=180 around the donut's centre.
+    n = len(items)
+    step = 28 if n == 1 else min(28.0, 116.0 / (n - 1))
+    y = 118 + 4.5 - (n - 1) * step / 2
     for name, value in items:
         pct = value / total * 100
         color = LANG_COLORS.get(name, "#8b96b0")
+        name_em = _text_units(name)
+        fs = 13 if name_em <= 7.0 else max(9.5, 7.0 * 13 / name_em)
         legend.append(
             f'  <circle cx="{legend_x}" cy="{y - 5}" r="5" fill="{color}"/>'
-            f'\n  <text x="{legend_x + 14}" y="{y}" fill="#c7d2e8" font-size="13" font-family="{SANS}">{escape(name)}</text>'
+            f'\n  <text x="{legend_x + 14}" y="{y}" fill="#c7d2e8" font-size="{fs:.1f}" font-family="{SANS}">{escape(name)}</text>'
             f'\n  <text x="{legend_x + 150}" y="{y}" fill="#6b7794" font-size="12" text-anchor="end" font-family="{MONO}">{pct:.1f}%</text>'
         )
-        y += 28
+        y += step
 
-    if total >= 1024:
+    if total >= 1_000_000:
+        amount = f"{total / 1_000_000:.1f}M"
+    elif total >= 1024:
         amount = f"{total / 1024:.0f}K"
     else:
         amount = str(total)
 
-    w = legend_x + 168
-    h = 210
     body = (
         f'  <g>\n' + "\n".join(arcs) + f'\n    <circle cx="{donut_cx}" cy="{donut_cy}" r="{r - stroke / 2 - 1}" fill="#0b1020"/>\n'
         f'    <text x="{donut_cx}" y="{donut_cy + 2}" fill="#e6edf7" font-size="21" font-weight="700" text-anchor="middle" font-family="{MONO}">{amount}</text>\n'
@@ -449,50 +631,121 @@ def build_langs(langs: dict) -> str:
     )
     return _card_shell(w, h, body, "Top Languages", "bytes")
 
-def build_activity(calendar: dict | None) -> str:
-    """GitHub-style contribution heatmap, self-hosted."""
-    if not calendar:
-        w, h = 520, 120
-        body = (
-            f'  <text x="260" y="70" fill="#6b7794" font-size="13" text-anchor="middle" font-family="{MONO}">'
-            f'activity graph needs GITHUB_TOKEN</text>'
-        )
-        return _card_shell(w, h, body, "Activity", "unavailable")
 
-    weeks = calendar["weeks"][-26:]
-    cell, gap, top = 13, 4, 62
-    cols = len(weeks)
-    w = 22 + cols * (cell + gap) + 96
-    h = top + 7 * (cell + gap) + 26
+def build_activity(calendar: dict | None, events: list | None = None) -> str:
+    """Contribution heatmap when a token is available, otherwise a live
+    'recent activity' timeline built from the public event stream."""
+    if calendar and calendar.get("totalContributions"):
+        return _build_heatmap(calendar)
+    return _build_timeline(events or [])
+
+
+def _build_heatmap(calendar: dict) -> str:
+    """Full-width 52-week contribution grid (design width 860)."""
+    w, h = 860, 210
+    weeks = calendar["weeks"][-52:]
+    cell, gap, top, left = 11, 3, 64, 22
+    stride = cell + gap
+    counts = [d["contributionCount"] for wk in weeks for d in wk["contributionDays"]]
+    peak = max(counts) if counts else 0
+    # Own dark-theme palette: the GraphQL `color` field is tuned for GitHub's
+    # light theme and washes out on this panel.
+    levels = ["#111a36", "#0e4429", "#006d32", "#26a641", "#39d353"]
+
+    def level(count: int) -> int:
+        if count <= 0 or peak <= 0:
+            return 0
+        frac = count / peak
+        if frac <= 0.25:
+            return 1
+        if frac <= 0.5:
+            return 2
+        if frac <= 0.75:
+            return 3
+        return 4
 
     grid = []
+    months = []
+    last_month = ""
+    last_label_ci = -9
     for ci, week in enumerate(weeks):
-        for di, day in enumerate(week["contributionDays"]):
+        days = week["contributionDays"]
+        if days:
+            month = days[0]["date"][:7]
+            if month != last_month and (ci - last_label_ci) >= 3:
+                label = datetime.strptime(days[0]["date"], "%Y-%m-%d").strftime("%b")
+                months.append(
+                    f'  <text x="{left + ci * stride}" y="{top - 9}" fill="#6b7794" font-size="10" font-family="{MONO}">{label}</text>'
+                )
+                last_month = month
+                last_label_ci = ci
+        for di, day in enumerate(days):
             count = day["contributionCount"]
-            color = day.get("color") or "#0d1226"
-            x = 22 + ci * (cell + gap)
-            y = top + di * (cell + gap)
+            x = left + ci * stride
+            y = top + di * stride
             grid.append(
-                f'  <rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="3" fill="{color}">'
-                f'<title>{day["date"]}: {count} contributions</title></rect>'
+                f'  <rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{levels[level(count)]}">'
+                f'<title>{escape(day["date"])}: {count} contributions</title></rect>'
             )
 
+    ly = top + 7 * stride + 25
     legend = [
-        f'  <text x="{w - 88}" y="{top + 4}" fill="#6b7794" font-size="10" font-family="{MONO}">Less</text>'
+        f'  <text x="{left}" y="{ly}" fill="#6b7794" font-size="10.5" font-family="{MONO}">Less</text>'
     ]
-    for i, col in enumerate(["#0d1226", "#0e4429", "#006d32", "#26a641", "#39d353"]):
+    for i, col in enumerate(levels):
         legend.append(
-            f'  <rect x="{w - 62 + i * 14}" y="{top - 6}" width="10" height="10" rx="2" fill="{col}"/>'
+            f'  <rect x="{left + 34 + i * 15}" y="{ly - 10}" width="10" height="10" rx="2" fill="{col}"/>'
         )
-    legend.append(f'  <text x="{w - 88 + 5 * 14}" y="{top + 4}" fill="#6b7794" font-size="10" font-family="{MONO}">More</text>')
     legend.append(
-        f'  <text x="{w - 88}" y="{top + 44}" fill="#e6edf7" font-size="24" font-weight="700" font-family="{MONO}">'
-        f'{calendar["totalContributions"]:,}</text>'
+        f'  <text x="{left + 34 + 5 * 15 + 2}" y="{ly}" fill="#6b7794" font-size="10.5" font-family="{MONO}">More</text>'
     )
-    legend.append(f'  <text x="{w - 88}" y="{top + 62}" fill="#6b7794" font-size="10" font-family="{MONO}">CONTRIBUTIONS</text>')
+    legend.append(
+        f'  <text x="{w - 22}" y="{ly}" fill="#e6edf7" font-size="12" font-weight="600" text-anchor="end" font-family="{MONO}">'
+        f'{calendar["totalContributions"]:,} contributions · last 12 months</text>'
+    )
 
-    body = "\n".join(grid) + "\n" + "\n".join(legend)
-    return _card_shell(w, h, body, "Activity", "last 26 weeks")
+    body = "\n".join(months + grid + legend)
+    return _card_shell(w, h, body, "Activity", "last 12 months")
+
+
+def _build_timeline(events: list) -> str:
+    """Full-width public event log (design width 860)."""
+    w = 860
+    rows = []
+    shown = 0
+    for ev in events:
+        if shown >= 6:
+            break
+        kind, detail = describe_event(ev)
+        when = _ago(ev.get("created_at", ""))
+        y = 66 + shown * 30
+        color = _event_color(kind)
+        rows.append(
+            f'  <circle cx="32" cy="{y - 4}" r="4" fill="{color}"/>'
+            f'\n  <text x="48" y="{y}" fill="{color}" font-size="12.5" font-weight="600" font-family="{MONO}">{escape(kind)}</text>'
+            f'\n  <text x="176" y="{y}" fill="#c7d2e8" font-size="12.5" font-family="{SANS}">{escape(_fit(detail, 47))}</text>'
+            f'\n  <text x="{w - 22}" y="{y}" fill="#5a6684" font-size="11" text-anchor="end" font-family="{MONO}">{escape(when)}</text>'
+            f'\n  <line x1="22" y1="{y + 10}" x2="{w - 22}" y2="{y + 10}" stroke="#161d38" stroke-width="1"/>'
+        )
+        shown += 1
+
+    if not rows:
+        # First-run state. Deliberately reads as "starting", not "broken".
+        rows = [
+            f'  <circle cx="46" cy="84" r="5" fill="#22d3ee">'
+            f'<animate attributeName="opacity" values="1;.3;1" dur="2.6s" repeatCount="indefinite"/></circle>',
+            f'  <circle cx="46" cy="84" r="5" fill="none" stroke="#22d3ee" stroke-width="1.5" opacity=".5">'
+            f'<animate attributeName="r" values="5;14" dur="2.6s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values=".5;0" dur="2.6s" repeatCount="indefinite"/></circle>',
+            f'  <text x="72" y="80" fill="#c7d2e8" font-size="13.5" font-family="{SANS}">First public commits are landing soon.</text>',
+            f'  <text x="72" y="102" fill="#6b7794" font-size="12" font-family="{SANS}">Building in the open — starting with Idea-Lens.</text>',
+            f'  <line x1="22" y1="122" x2="{w - 22}" y2="122" stroke="#161d38" stroke-width="1"/>',
+        ]
+        return _card_shell(w, 138, "\n".join(rows), "Recent Activity", "warming up")
+
+    h = 92 + (shown - 1) * 30
+    body = "\n".join(rows)
+    return _card_shell(w, h, body, "Recent Activity", "live")
 
 
 def build_badge_row(user: dict, repos: list) -> str:
@@ -569,6 +822,14 @@ def build_project_card(proj: dict) -> str:
         )
         x += cw + 8
 
+    # Wrap by visual width so CJK and Latin mix cleanly and words like
+    # "sitemap" never get cut in half, unlike a fixed character slice.
+    desc_lines = _wrap(proj["desc"], 32.5, max_lines=3)
+    desc_svg = "\n".join(
+        f'  <text x="24" y="{92 + i * 20}" fill="#8b96b0" font-size="12.5" font-family="{SANS}">{escape(line)}</text>'
+        for i, line in enumerate(desc_lines)
+    )
+
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(proj['title'])}">
   <defs>
     <linearGradient id="pg-{proj['slug']}" x1="0" y1="0" x2="1" y2="1">
@@ -579,8 +840,7 @@ def build_project_card(proj: dict) -> str:
   <rect x="0" y="0" width="{w}" height="3" rx="1.5" fill="{accent}"/>
   <text x="24" y="40" fill="#e6edf7" font-size="19" font-weight="700" font-family="{SANS}">{escape(proj['title'])}</text>
   <text x="24" y="64" fill="{accent}" font-size="13" font-family="{SANS}">{escape(proj['tagline'])}</text>
-  <text x="24" y="92" fill="#8b96b0" font-size="12.5" font-family="{SANS}">{escape(proj['desc'][:44])}</text>
-  <text x="24" y="112" fill="#8b96b0" font-size="12.5" font-family="{SANS}">{escape(proj['desc'][44:88])}</text>
+{desc_svg}
   {"".join(chips)}
   <text x="{w - 24}" y="36" fill="#5a6684" font-size="11" text-anchor="end" font-family="{MONO}">view →</text>
 </svg>
@@ -612,6 +872,12 @@ def main() -> int:
         print(f"  ! api unavailable: {exc}")
         return 1
 
+    try:
+        events = fetch_events()
+    except Exception as exc:
+        print(f"  ! event stream skipped: {exc}")
+        events = []
+
     calendar = None
     try:
         calendar = fetch_contributions()
@@ -622,7 +888,7 @@ def main() -> int:
     print("[profile-builder] dynamic assets")
     write("stats.svg", build_stats(user, repos, calendar))
     write("langs.svg", build_langs(fetch_languages(repos)))
-    write("activity.svg", build_activity(calendar))
+    write("activity.svg", build_activity(calendar, events))
     write("badges.svg", build_badge_row(user, repos))
     for proj in PROJECTS:
         write(f"projects/{proj['slug']}.svg", build_project_card(proj))
@@ -633,6 +899,7 @@ def main() -> int:
         "repos": len(repos),
         "followers": user.get("followers", 0),
         "has_calendar": calendar is not None,
+        "events": len(events),
     }
     (ASSETS / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     print(f"  wrote assets/meta.json")
