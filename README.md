@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="Floss — Semiconductor × AI Tooling Engineer" width="100%"/>
+<img src="assets/hero-floss.svg" alt="Floss — Semiconductor × AI Tooling Engineer" width="100%"/>
 
 </div>
 

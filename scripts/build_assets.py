@@ -858,7 +858,7 @@ def main() -> int:
 
     print(f"[profile-builder] user={USER} token={'yes' if TOKEN else 'no'}")
     print("[profile-builder] static assets")
-    write("hero.svg", build_hero())
+    write("hero-floss.svg", build_hero())
     write("typing.svg", build_typing())
 
     if args.static:
