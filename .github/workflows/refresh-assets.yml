@@ -32,7 +32,7 @@ jobs:
       - name: Refresh assets
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PROFILE_USER: ${{ vars.PROFILE_USER || 'Xanter169' }}
+          PROFILE_USER: ${{ vars.PROFILE_USER || 'meditator1117-cloud' }}
         run: python scripts/build_assets.py
 
       - name: Commit changes

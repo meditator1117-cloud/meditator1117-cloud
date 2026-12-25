@@ -50,7 +50,7 @@
 
 <img src="assets/projects/idea-lens.svg" alt="Idea-Lens" width="100%"/>
 
-[→ 仓库](https://github.com/Xanter169/Idea-Lens)
+[→ 仓库](https://github.com/meditator1117-cloud/Idea-Lens)
 
 </td>
 <td width="50%" valign="top">
@@ -63,7 +63,7 @@ Markdown 写一次，站内成文 + 分发到多个社媒平台。带 RSS / site
 
 <img src="assets/projects/personal-site.svg" alt="Personal Site" width="100%"/>
 
-[→ 站点](https://xanter169.github.io/)
+[→ 站点](https://meditator1117-cloud.github.io/)
 
 </td>
 </tr>
@@ -112,8 +112,8 @@ Markdown 写一次，站内成文 + 分发到多个社媒平台。带 RSS / site
 
 <div align="center">
 
-<a href="https://github.com/Xanter169"><img src="https://img.shields.io/badge/GitHub-Xanter169-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
-<a href="https://xanter169.github.io/"><img src="https://img.shields.io/badge/Blog-xanter169.github.io-0e7490?style=for-the-badge" alt="Blog"/></a>
+<a href="https://github.com/meditator1117-cloud"><img src="https://img.shields.io/badge/GitHub-meditator1117--cloud-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
+<a href="https://meditator1117-cloud.github.io/"><img src="https://img.shields.io/badge/Blog-meditator1117--cloud.github.io-0e7490?style=for-the-badge" alt="Blog"/></a>
 
 </div>
 

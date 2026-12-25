@@ -26,8 +26,8 @@ GH = "gh"
 # External links embedded in README.md. A visitor clicking one of these must
 # not hit a 404, so the script checks them after pushing.
 LINKS = [
-    ("Idea-Lens 仓库", "https://github.com/Xanter169/Idea-Lens"),
-    ("个人站", "https://xanter169.github.io/"),
+    ("Idea-Lens 仓库", "https://github.com/{user}/Idea-Lens"),
+    ("个人站", "https://{user}.github.io/"),
 ]
 
 
@@ -61,7 +61,7 @@ def probe(url: str, timeout: float = 10.0) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Publish the profile README repo")
-    ap.add_argument("--user", default="Xanter169")
+    ap.add_argument("--user", default="meditator1117-cloud")
     ap.add_argument("--dry-run", action="store_true", help="print commands without running them")
     ap.add_argument("--skip-link-check", action="store_true", help="do not probe README links afterwards")
     args = ap.parse_args()
@@ -160,7 +160,7 @@ def main() -> int:
     print("\n[链接体检] 检查 README 里的外链是否真的能打开：")
     dead = []
     for label, target in LINKS:
-        target = target.replace("Xanter169", user) if "Xanter169" in target else target
+        target = target.format(user=user)
         status = probe(target)
         ok = status == 200
         print(f"  {'OK ' if ok else '404'}  {label}  {target}  (HTTP {status or 'error'})")
@@ -169,7 +169,7 @@ def main() -> int:
 
     if dead:
         print("\n注意：上面的链接目前访客点开会是 404。上线前二选一：")
-        print("  A. 把对应项目公开/部署（Idea-Lens 仓库设为 public；个人站推到 Xanter169/xanter169.github.io 并开启 Pages）")
+        print(f"  A. 把对应项目公开/部署（Idea-Lens 仓库设为 public；个人站推到 {user}/{user}.github.io 并开启 Pages）")
         print("  B. 或者先删掉 README.md 里对应的链接，等上线后再加回来")
     else:
         print("\n所有外链均可正常访问。")

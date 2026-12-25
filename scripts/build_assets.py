@@ -24,7 +24,7 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 
-USER = os.environ.get("PROFILE_USER", "Xanter169")
+USER = os.environ.get("PROFILE_USER", "meditator1117-cloud")
 TOKEN = (
     os.environ.get("GITHUB_TOKEN")
     or os.environ.get("GH_TOKEN")
@@ -183,14 +183,14 @@ HERO = """<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" view
       <animate attributeName="x" values="72;222" dur="3.6s" repeatCount="indefinite"/>
     </rect>
     <text x="72" y="228" fill="#c7d2e8" font-size="21">Semiconductor <tspan fill="#22d3ee">×</tspan> AI Tooling Engineer</text>
-    <text x="72" y="262" fill="#7f8db0" font-size="16" font-family="__MONO__">@Xanter169</text>
+    <text x="72" y="262" fill="#7f8db0" font-size="16" font-family="__MONO__">@meditator1117-cloud</text>
     <g font-family="__MONO__" font-size="13">
-      <rect x="230" y="246" width="86" height="26" rx="13" fill="#22d3ee" fill-opacity=".10" stroke="#22d3ee" stroke-opacity=".45"/>
-      <text x="273" y="263" fill="#67e8f9" text-anchor="middle">Python</text>
-      <rect x="326" y="246" width="80" height="26" rx="13" fill="#a78bfa" fill-opacity=".10" stroke="#a78bfa" stroke-opacity=".45"/>
-      <text x="366" y="263" fill="#c4b5fd" text-anchor="middle">LLM</text>
-      <rect x="416" y="246" width="84" height="26" rx="13" fill="#34d399" fill-opacity=".10" stroke="#34d399" stroke-opacity=".45"/>
-      <text x="458" y="263" fill="#6ee7b7" text-anchor="middle">RTL</text>
+      <rect x="282" y="246" width="86" height="26" rx="13" fill="#22d3ee" fill-opacity=".10" stroke="#22d3ee" stroke-opacity=".45"/>
+      <text x="325" y="263" fill="#67e8f9" text-anchor="middle">Python</text>
+      <rect x="378" y="246" width="80" height="26" rx="13" fill="#a78bfa" fill-opacity=".10" stroke="#a78bfa" stroke-opacity=".45"/>
+      <text x="418" y="263" fill="#c4b5fd" text-anchor="middle">LLM</text>
+      <rect x="468" y="246" width="84" height="26" rx="13" fill="#34d399" fill-opacity=".10" stroke="#34d399" stroke-opacity=".45"/>
+      <text x="510" y="263" fill="#6ee7b7" text-anchor="middle">RTL</text>
     </g>
   </g>
 </svg>
@@ -793,7 +793,7 @@ PROJECTS = [
         "desc": "结构化澄清 → 模块拆解 → 分档 → 生成 → 四重门禁 → 真实运行验收，"
                 "输出自包含的工程书与可下载的开工包。",
         "stack": ["Python", "Stdlib Only", "LLM", "HTML/CSS/JS"],
-        "url": "https://github.com/Xanter169/Idea-Lens",
+        "url": "https://github.com/meditator1117-cloud/Idea-Lens",
         "accent": "#22d3ee",
     },
     {
@@ -803,7 +803,7 @@ PROJECTS = [
         "desc": "零依赖静态站：Markdown 写一次，站内成文、分发到多个社媒平台，"
                 "带 RSS / sitemap / 标签 / 深浅主题。",
         "stack": ["Python", "Static Site", "Markdown", "GitHub Actions"],
-        "url": "https://xanter169.github.io/",
+        "url": "https://meditator1117-cloud.github.io/",
         "accent": "#a78bfa",
     },
 ]
