@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="Xanter — Semiconductor × AI Tooling Engineer" width="100%"/>
+<img src="assets/hero.svg" alt="Floss — Semiconductor × AI Tooling Engineer" width="100%"/>
 
 </div>
 
@@ -20,7 +20,7 @@
 
 <br/>
 
-## 👋 Hi, I'm Xanter
+## 👋 Hi, I'm Floss
 
 **把一句模糊的需求，变成一份 AI 能直接开工的工程书。**
 

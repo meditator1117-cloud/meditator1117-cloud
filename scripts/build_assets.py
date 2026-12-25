@@ -92,7 +92,7 @@ def write(name: str, content: str) -> None:
 
 
 # ============================================================== hero banner ===
-HERO = """<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Xanter profile banner">
+HERO = """<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Floss profile banner">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#05070f"/>
@@ -177,7 +177,7 @@ HERO = """<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" view
   <!-- identity -->
   <g font-family="__SANS__">
     <text x="72" y="82" fill="#7f8db0" font-size="15" letter-spacing="3.4" font-family="__MONO__">HELLO, WORLD</text>
-    <text x="68" y="168" font-size="82" font-weight="800" fill="url(#name)" letter-spacing="-1.5">Xanter</text>
+    <text x="68" y="168" font-size="82" font-weight="800" fill="url(#name)" letter-spacing="-1.5">Floss</text>
     <rect x="72" y="188" width="150" height="3" rx="1.5" fill="url(#name)" opacity=".9"/>
     <rect x="72" y="188" width="150" height="3" rx="1.5" fill="url(#sheen)">
       <animate attributeName="x" values="72;222" dur="3.6s" repeatCount="indefinite"/>
