@@ -50,7 +50,7 @@
 
 <img src="assets/projects/idea-lens.svg" alt="Idea-Lens" width="100%"/>
 
-[→ 仓库](https://github.com/meditator1117-cloud/Idea-Lens)
+[→ 详细介绍](https://meditator1117-cloud.github.io/projects/idea-lens/) · <sub>代码暂未开源</sub>
 
 </td>
 <td width="50%" valign="top">
