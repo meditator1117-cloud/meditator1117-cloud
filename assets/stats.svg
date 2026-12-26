@@ -14,15 +14,15 @@
   <rect x="22.0" y="52" width="152.0" height="66" rx="12" fill="#0a0f22" stroke="#1a2344"/>
   <rect x="34.0" y="64" width="3" height="42" rx="1.5" fill="#22d3ee" opacity=".9"/>
   <text x="46.0" y="75" fill="#8b96b0" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Roboto, Helvetica, Arial, sans-serif">Contributions (1y)</text>
-  <text x="46.0" y="103" fill="#e6edf7" font-size="22" font-weight="700" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">2</text>
+  <text x="46.0" y="103" fill="#e6edf7" font-size="22" font-weight="700" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">3</text>
   <rect x="184.0" y="52" width="152.0" height="66" rx="12" fill="#0a0f22" stroke="#1a2344"/>
   <rect x="196.0" y="64" width="3" height="42" rx="1.5" fill="#22d3ee" opacity=".9"/>
   <text x="208.0" y="75" fill="#8b96b0" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Roboto, Helvetica, Arial, sans-serif">Best streak</text>
-  <text x="208.0" y="103" fill="#e6edf7" font-size="22" font-weight="700" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">1</text>
+  <text x="208.0" y="103" fill="#e6edf7" font-size="22" font-weight="700" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">2</text>
   <rect x="346.0" y="52" width="152.0" height="66" rx="12" fill="#0a0f22" stroke="#1a2344"/>
   <rect x="358.0" y="64" width="3" height="42" rx="1.5" fill="#a78bfa" opacity=".9"/>
   <text x="370.0" y="75" fill="#8b96b0" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Roboto, Helvetica, Arial, sans-serif">Public repos</text>
-  <text x="370.0" y="103" fill="#e6edf7" font-size="22" font-weight="700" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">1</text>
+  <text x="370.0" y="103" fill="#e6edf7" font-size="22" font-weight="700" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">2</text>
   <rect x="22.0" y="128" width="152.0" height="66" rx="12" fill="#0a0f22" stroke="#1a2344"/>
   <rect x="34.0" y="140" width="3" height="42" rx="1.5" fill="#f472b6" opacity=".9"/>
   <text x="46.0" y="151" fill="#8b96b0" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Roboto, Helvetica, Arial, sans-serif">Stars earned</text>

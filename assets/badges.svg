@@ -9,7 +9,7 @@
   <rect x="4" y="8" width="58.0" height="32" rx="0" fill="#141b33" stroke="#1e2748"/>
   <rect x="62.0" y="8" width="36.5" height="32" rx="0" fill="#0a0f22" stroke="#1e2748"/>
   <text x="33.0" y="28" fill="#8b96b0" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">repos</text>
-  <text x="80.25" y="28" fill="#22d3ee" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">1</text>
+  <text x="80.25" y="28" fill="#22d3ee" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">2</text>
   <rect x="104.5" y="8" width="58.0" height="32" rx="0" fill="#141b33" stroke="#1e2748"/>
   <rect x="162.5" y="8" width="36.5" height="32" rx="0" fill="#0a0f22" stroke="#1e2748"/>
   <text x="133.5" y="28" fill="#8b96b0" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">stars</text>
